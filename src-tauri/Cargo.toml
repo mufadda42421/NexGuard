@@ -1,0 +1,81 @@
+[package]
+name = "nexguard"
+version = "0.1.0"
+description = "NexGuard - Windows parental control with real system enforcement"
+authors = ["NexGuard"]
+edition = "2021"
+rust-version = "1.77"
+
+[lib]
+name = "nexguard_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "nexguard"
+path = "src/main.rs"
+required-features = ["desktop"]
+
+[[bin]]
+name = "nexguard-service"
+path = "src/bin/nexguard_service.rs"
+required-features = ["service"]
+
+[features]
+default = ["desktop", "remote"]
+# The Tauri desktop shell. Disabled for core-only `cargo check` on non-Windows hosts.
+desktop = ["dep:tauri", "remote"]
+# Remote management API (axum).
+remote = ["dep:axum", "dep:tokio", "dep:axum-server", "dep:rcgen"]
+# Windows service binary (nexguard-service).
+service = []
+
+[build-dependencies]
+serde_json = "1"
+
+[target.'cfg(windows)'.build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = { version = "0.32", features = ["bundled"] }
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+thiserror = "1"
+argon2 = "0.5"
+rand = "0.8"
+aes-gcm = "0.10"
+sha2 = "0.10"
+hmac = "0.12"
+hex = "0.4"
+base64 = "0.22"
+tauri = { version = "2", optional = true }
+axum = { version = "0.7", optional = true }
+axum-server = { version = "0.7", features = ["tls-rustls"], optional = true }
+rcgen = { version = "0.13", optional = true }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "sync", "time"], optional = true }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.58", features = [
+  "Win32_Foundation",
+  "Win32_Security",
+  "Win32_Security_Cryptography",
+  "Win32_System_Registry",
+  "Win32_System_Services",
+  "Win32_System_Threading",
+  "Win32_System_Diagnostics_ToolHelp",
+  "Win32_System_ProcessStatus",
+  "Win32_Storage_FileSystem",
+  "Win32_UI_WindowsAndMessaging",
+] }
+windows-service = "0.7"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

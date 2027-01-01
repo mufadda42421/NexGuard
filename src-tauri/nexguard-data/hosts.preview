@@ -1,0 +1,10 @@
+# NEXGUARD-BLOCK-BEGIN
+216.239.38.120 www.google.com
+216.239.38.120 www.google.co.uk
+216.239.38.120 www.google.ca
+216.239.38.120 www.google.com.au
+216.239.38.120 www.google.co.in
+204.79.197.220 www.bing.com
+52.142.124.215 duckduckgo.com
+52.142.124.215 www.duckduckgo.com
+# NEXGUARD-BLOCK-END

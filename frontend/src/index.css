@@ -1,0 +1,85 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background:
+      radial-gradient(1100px 600px at 85% -10%, rgba(91, 140, 255, 0.16), transparent 60%),
+      radial-gradient(900px 600px at -10% 110%, rgba(139, 92, 246, 0.14), transparent 60%),
+      #050814;
+    background-attachment: fixed;
+  }
+  ::selection {
+    background: rgba(91, 140, 255, 0.35);
+  }
+  ::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(120, 140, 200, 0.22);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(120, 140, 200, 0.4);
+    background-clip: padding-box;
+  }
+  input,
+  select,
+  textarea {
+    color-scheme: dark;
+  }
+}
+
+@layer components {
+  .glass {
+    @apply rounded-2xl border border-white/[0.06] bg-white/[0.035] shadow-card backdrop-blur-xl;
+  }
+  .glass-strong {
+    @apply rounded-2xl border border-white/[0.08] bg-ink-850/80 shadow-card backdrop-blur-2xl;
+  }
+  .field {
+    @apply w-full rounded-xl border border-white/10 bg-ink-900/70 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 outline-none transition focus:border-accent/70 focus:ring-2 focus:ring-accent/20;
+  }
+  .label {
+    @apply mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400;
+  }
+  .btn {
+    @apply inline-flex select-none items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-gradient-to-r from-accent to-accent-violet text-white shadow-glow hover:brightness-110;
+  }
+  .btn-ghost {
+    @apply btn border border-white/10 bg-white/[0.03] text-slate-200 hover:bg-white/[0.07];
+  }
+  .btn-danger {
+    @apply btn border border-rose-500/30 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-slate-300;
+  }
+  .nav-item {
+    @apply flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-400 transition hover:bg-white/[0.05] hover:text-slate-100;
+  }
+  .nav-item-active {
+    @apply bg-gradient-to-r from-accent/20 to-accent-violet/10 text-white shadow-[inset_0_0_0_1px_rgba(122,162,255,0.25)];
+  }
+  .section-title {
+    @apply text-lg font-semibold tracking-tight text-white;
+  }
+  .section-sub {
+    @apply mt-0.5 text-sm text-slate-400;
+  }
+}

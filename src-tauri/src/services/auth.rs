@@ -56,7 +56,9 @@ pub fn setup_parent(
 /// after five failed attempts.
 pub fn login(db: &Database, username: &str, password: &str) -> AppResult<AuthResult> {
     let username = username.trim().to_lowercase();
-    {
+    // Keep the connection guard inside this block and return only the user, so
+    // the mutex is released before create_session takes it again.
+    let user = {
         let conn = db.conn();
         let Some((failed, locked_until)) = repo::login_state(&conn, &username)? else {
             // Same error for unknown users to avoid account enumeration.
@@ -96,8 +98,9 @@ pub fn login(db: &Database, username: &str, password: &str) -> AppResult<AuthRes
         }
         let user = repo::find_user_by_id(&conn, user.id)?.unwrap_or(user);
         let _ = crate::database::notifications::insert_audit(&conn, &username, "auth.login", "Parent signed in");
-        return create_session(db, &user, None);
-    }
+        user
+    };
+    create_session(db, &user, None)
 }
 
 fn create_session(db: &Database, user: &User, child_profile_id: Option<i64>) -> AppResult<AuthResult> {
@@ -246,4 +249,19 @@ pub fn parent_lock(db: &Database, token: &str, parent_password: &str) -> AppResu
     }
     audit::record(db, &parent.username, "auth.parent_unlock", "Parent unlocked the child interface");
     create_session(db, &parent, None)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn login_returns_a_session_and_rejects_a_wrong_password() {
+        let db = Database::open_in_memory().unwrap();
+        setup_parent(&db, "parent", "Parent", "Password1").unwrap();
+        let ok = login(&db, "parent", "Password1").unwrap();
+        assert!(matches!(ok.role, Role::Parent));
+        assert!(!ok.token.is_empty());
+        assert!(login(&db, "parent", "WrongPass1").is_err());
+    }
 }

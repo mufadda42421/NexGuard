@@ -178,7 +178,6 @@ pub fn config_rev(db: &Database) -> i64 {
 /// Full status used by the child interface and family dashboard.
 pub fn child_status(db: &Database, child: &ChildProfile, now: NaiveDateTime) -> AppResult<ChildStatus> {
     let data = PolicyData::load(db, child, now)?;
-    let conn = db.conn();
 
     let extra = data.extra_minutes;
     let cap = data.daily_cap_minutes();
@@ -215,8 +214,14 @@ pub fn child_status(db: &Database, child: &ChildProfile, now: NaiveDateTime) -> 
         },
     };
 
-    let homework = database::family::active_homework_session(&conn, child.id)?;
-    let pending_requests = database::requests::count_pending(&conn, child.id)?;
+    // Drop the database guard before calling helpers that lock it again.
+    let (homework, pending_requests) = {
+        let conn = db.conn();
+        (
+            database::family::active_homework_session(&conn, child.id)?,
+            database::requests::count_pending(&conn, child.id)?,
+        )
+    };
     let protection_active = crate::services::devices::protection_active(db);
 
     Ok(ChildStatus {

@@ -65,8 +65,10 @@ pub fn needs_setup(state: State<'_, AppState>) -> AppResult<bool> {
     auth::needs_setup(&state.db)
 }
 
+// Password hashing is slow on purpose (Argon2id). These commands are async so
+// the work runs on a worker thread and the window stays responsive.
 #[tauri::command]
-pub fn setup_parent(
+pub async fn setup_parent(
     state: State<'_, AppState>,
     username: String,
     display_name: String,
@@ -76,7 +78,7 @@ pub fn setup_parent(
 }
 
 #[tauri::command]
-pub fn login(state: State<'_, AppState>, username: String, password: String) -> AppResult<auth::AuthResult> {
+pub async fn login(state: State<'_, AppState>, username: String, password: String) -> AppResult<auth::AuthResult> {
     auth::login(&state.db, &username, &password)
 }
 
@@ -117,7 +119,7 @@ pub fn authenticate(state: State<'_, AppState>, token: String) -> AppResult<Sess
 }
 
 #[tauri::command]
-pub fn change_password(
+pub async fn change_password(
     state: State<'_, AppState>,
     token: String,
     current_password: String,
@@ -127,7 +129,7 @@ pub fn change_password(
 }
 
 #[tauri::command]
-pub fn start_child_session(
+pub async fn start_child_session(
     state: State<'_, AppState>,
     token: String,
     child_id: i64,
@@ -137,7 +139,7 @@ pub fn start_child_session(
 }
 
 #[tauri::command]
-pub fn parent_lock(
+pub async fn parent_lock(
     state: State<'_, AppState>,
     token: String,
     parent_password: String,

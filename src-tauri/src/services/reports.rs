@@ -278,3 +278,22 @@ pub fn family_summary(db: &Database, role: Role, now: NaiveDateTime) -> AppResul
         blocked_app_attempts_today: blocked_today,
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::database::Database;
+
+    #[test]
+    fn family_summary_with_a_child_returns_without_deadlock() {
+        let db = Database::open_in_memory().unwrap();
+        let parent = crate::services::auth::setup_parent(&db, "parent", "Parent", "Password1").unwrap();
+        {
+            let conn = db.conn();
+            database::family::create_child(&conn, parent.user.id, "Sam", None, "shield", 60, 0, None, None, 30).unwrap();
+        }
+        let summary = family_summary(&db, Role::Parent, crate::models::now_local_naive()).unwrap();
+        assert_eq!(summary.children.len(), 1);
+        assert_eq!(summary.children[0].child.name, "Sam");
+    }
+}

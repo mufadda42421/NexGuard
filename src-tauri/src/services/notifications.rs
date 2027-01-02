@@ -2,7 +2,7 @@ use crate::database::notifications as repo;
 use crate::database::Database;
 use crate::error::AppResult;
 use crate::models::{Notification, NotificationKind, Role};
-use crate::security::rbac::{self, Permission};
+
 
 /// Create a notification, suppressing exact duplicates within 10 minutes so
 /// the alert list stays readable.
@@ -59,7 +59,3 @@ pub fn list_for_child(db: &Database, child_id: i64, limit: i64) -> AppResult<Vec
         .collect())
 }
 
-#[allow(dead_code)]
-pub fn require_parent(role: Role) -> AppResult<()> {
-    rbac::require(role, Permission::ManageFamily)
-}

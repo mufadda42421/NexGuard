@@ -4,6 +4,7 @@ import * as api from '../lib/api';
 import { DEMO_CREDENTIALS } from '../lib/demoBackend';
 import { errorText } from '../lib/format';
 import { useApp } from '../state/store';
+import { ThemeToggle } from '../components/ui';
 
 export function AuthPage() {
   const { signIn, demo, platform, toast } = useApp();
@@ -81,8 +82,11 @@ export function AuthPage() {
         {/* Form panel */}
         <div className="p-8 sm:p-10">
           <div className="mb-8">
-            <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-300">
-              <Lock size={12} /> {needsSetup ? 'First-time setup' : 'Parent sign in'}
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-300">
+                <Lock size={12} /> {needsSetup ? 'First-time setup' : 'Parent sign in'}
+              </div>
+              <ThemeToggle />
             </div>
             <h2 className="text-2xl font-semibold tracking-tight text-white">
               {needsSetup ? 'Create the parent account' : 'Welcome back'}

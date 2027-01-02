@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { AlertTriangle, CheckCircle2, Info, Loader2, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Info, Loader2, Moon, Sun, X } from 'lucide-react';
+import { applyTheme, getStoredTheme } from '../lib/theme';
+import type { Theme } from '../lib/theme';
 import { useApp } from '../state/store';
 import { errorText } from '../lib/format';
 
@@ -60,7 +62,7 @@ export function Toggle({ checked, onChange, disabled = false, label }: {
       onClick={() => onChange(!checked)}
       className={`relative h-6 w-11 shrink-0 rounded-full transition ${checked ? 'bg-gradient-to-r from-accent to-accent-violet' : 'bg-white/10'} ${disabled ? 'opacity-50' : ''}`}
     >
-      <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${checked ? 'left-[22px]' : 'left-0.5'}`} />
+      <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-[#ffffff] shadow transition-all ${checked ? 'left-[22px]' : 'left-0.5'}`} />
     </button>
   );
 }
@@ -160,6 +162,27 @@ export function Segmented<T extends string>({ value, options, onChange }: {
         </button>
       ))}
     </div>
+  );
+}
+
+export function ThemeToggle({ className = '' }: { className?: string }) {
+  const [theme, setTheme] = useState<Theme>(() => getStoredTheme());
+  const toggle = () => {
+    const next: Theme = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    applyTheme(next);
+  };
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+      aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+      className={`inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/[0.08] hover:text-white ${className}`}
+    >
+      {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
+      <span>{theme === 'dark' ? 'Light theme' : 'Dark theme'}</span>
+    </button>
   );
 }
 

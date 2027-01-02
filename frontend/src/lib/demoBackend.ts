@@ -130,6 +130,7 @@ function initState(): State {
       ['Roblox Player', 'robloxplayerbeta.exe', 'Roblox Corporation', 'games', false],
       ['Minecraft Launcher', 'minecraft.exe', 'Mojang Studios', 'games', false],
       ['Netflix', 'netflix.exe', 'Netflix Inc', 'entertainment', false],
+      ['YouTube', 'youtube.exe', 'Google', 'entertainment', false],
       ['Spotify', 'spotify.exe', 'Spotify AB', 'entertainment', false],
       ['Discord', 'discord.exe', 'Discord Inc', 'communication', false],
       ['Zoom', 'zoom.exe', 'Zoom Video', 'communication', false],
@@ -206,15 +207,6 @@ rule(1, 'discord.exe', 'allow', { daily_limit_minutes: 30 });
 rule(2, 'youtube.exe', 'block');
 rule(2, 'abcmouse.exe', 'allow');
 rule(2, 'scratch.exe', 'allow');
-// 'youtube.exe' is not in the app list: add it.
-state.apps.push({
-  id: nextId(), name: 'YouTube', exe_path: 'C:\\Program Files\\YouTube\\youtube.exe', exe_name: 'youtube.exe',
-  publisher: 'Google', version: '1.0', category: 'entertainment', icon_path: null, is_system: false,
-  first_seen_at: daysAgo(20), last_seen_at: nowIso(),
-});
-state.appRules[state.appRules.length - 3].app_id = app('youtube.exe').id;
-state.appRules[state.appRules.length - 3].app_name = 'YouTube';
-state.appRules[state.appRules.length - 3].category = 'entertainment';
 
 state.websiteRules.push(
   { id: nextId(), child_id: 1, pattern: 'roblox.com', kind: 'block', category: 'gaming', temporary_until: null, note: 'Games', created_at: daysAgo(10) },

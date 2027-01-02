@@ -50,6 +50,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     (async () => {
       try {
         setPlatform(await api.getPlatform());
+      } catch {
+        // Platform info is optional; the interface can still render.
+      }
+      try {
         const stored = localStorage.getItem(TOKEN_KEY);
         if (stored) {
           try {
@@ -62,6 +66,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
             localStorage.removeItem(TOKEN_KEY);
           }
         }
+      } catch {
+        // Ignore storage/auth restore failures; show the sign-in page.
       } finally {
         setLoading(false);
       }

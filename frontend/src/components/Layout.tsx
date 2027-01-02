@@ -1,5 +1,6 @@
-import { LogOut } from 'lucide-react';
+import { LogOut, ShieldCheck } from 'lucide-react';
 import { useApp } from '../state/store';
+import { ThemeToggle } from './ui';
 import type { PageKey } from '../App';
 import type { ReactNode } from 'react';
 
@@ -24,7 +25,7 @@ export function Layout({ page, setPage, children }: { page: PageKey; setPage: (p
       <aside className="flex w-64 shrink-0 flex-col border-r border-white/[0.06] bg-ink-900/60 backdrop-blur-xl">
         <div className="flex items-center gap-3 px-5 py-5">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-accent-violet shadow-glow">
-            <span className="text-lg">🛡️</span>
+            <ShieldCheck size={22} className="text-white" />
           </div>
           <div>
             <div className="text-sm font-semibold text-white">NexGuard</div>
@@ -53,6 +54,7 @@ export function Layout({ page, setPage, children }: { page: PageKey; setPage: (p
               <div className="text-[11px] text-slate-400">Parent account</div>
             </div>
           </div>
+          <ThemeToggle className="mb-2 w-full justify-center" />
           <button onClick={signOut} className="btn-ghost w-full text-xs">
             <LogOut size={14} /> Sign out
           </button>

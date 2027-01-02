@@ -17,6 +17,8 @@ import { CATEGORY_LABELS, CATEGORY_COLORS } from './types';
 const PARENT_TOKEN = 'demo-parent-token';
 const CHILD_TOKEN = 'demo-child-token';
 
+export const DEMO_CREDENTIALS = { username: 'parent', password: 'demo1234' };
+
 function iso(d: Date): string {
   return d.toISOString().replace(/\.\d{3}Z$/, 'Z');
 }
@@ -422,9 +424,27 @@ function report(childId: number | null, days: number): ActivityReport {
   };
 }
 
-const users: User[] = [
-  { id: 1, username: 'parent', display_name: 'Jordan Morgan', role: 'parent', created_at: daysAgo(40), last_login_at: nowIso() },
+interface DemoAccount {
+  id: number;
+  username: string;
+  display_name: string;
+  password: string;
+  created_at: string;
+}
+
+const accounts: DemoAccount[] = [
+  { id: 1, username: DEMO_CREDENTIALS.username, display_name: 'Jordan Morgan', password: DEMO_CREDENTIALS.password, created_at: daysAgo(40) },
 ];
+let currentAccountId = 1;
+let accountSeq = 1;
+
+function currentAccount(): DemoAccount {
+  return accounts.find((a) => a.id === currentAccountId) ?? accounts[0];
+}
+
+function demoUser(acc: DemoAccount): User {
+  return { id: acc.id, username: acc.username, display_name: acc.display_name, role: 'parent', created_at: acc.created_at, last_login_at: nowIso() };
+}
 
 function authResult(token: string, childId: number | null): AuthResult {
   if (childId !== null) {
@@ -434,7 +454,7 @@ function authResult(token: string, childId: number | null): AuthResult {
       user: { id: 1, username: `child:${childId}`, display_name: child.name, role: 'child', created_at: nowIso(), last_login_at: null },
     };
   }
-  return { token, role: 'parent', child_profile_id: null, expires_at: iso(new Date(Date.now() + 12 * 3600_000)), user: users[0] };
+  return { token, role: 'parent', child_profile_id: null, expires_at: iso(new Date(Date.now() + 12 * 3600_000)), user: demoUser(currentAccount()) };
 }
 
 function childHome(): ChildHome {
@@ -463,19 +483,55 @@ const handlers: Record<string, Handler> = {
     data_dir: '(in-memory preview)', elevated: false,
   }),
   needs_setup: () => false,
-  setup_parent: () => authResult(PARENT_TOKEN, null),
+  setup_parent: (a) => {
+    const username = String(a.username ?? '').trim().toLowerCase();
+    const displayName = String(a.displayName ?? '').trim() || username;
+    const password = String(a.password ?? '');
+    if (username.length < 3 || username.length > 32 || !/^[a-z0-9_.-]+$/.test(username)) {
+      throw { kind: 'validation', message: 'username must be 3-32 characters and use only letters, digits, ".", "_" and "-"' };
+    }
+    if (!displayName) throw { kind: 'validation', message: 'name must not be empty' };
+    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
+      throw { kind: 'validation', message: 'password must be at least 8 characters with at least one letter and one digit' };
+    }
+    if (accounts.some((acc) => acc.username === username)) {
+      throw { kind: 'validation', message: 'username is already taken' };
+    }
+    const acc: DemoAccount = { id: ++accountSeq, username, display_name: displayName.slice(0, 40), password, created_at: nowIso() };
+    accounts.push(acc);
+    currentAccountId = acc.id;
+    audit(username, 'parent.setup', 'Parent account created');
+    return authResult(PARENT_TOKEN, null);
+  },
   login: (a) => {
-    if (!a.password) throw { kind: 'auth', message: 'Enter the demo password.' };
-    audit('parent', 'auth.login', 'Parent signed in');
+    const username = String(a.username ?? '').trim().toLowerCase();
+    const password = String(a.password ?? '');
+    const acc = accounts.find((x) => x.username === username);
+    if (!acc || acc.password !== password) {
+      throw { kind: 'auth', message: 'invalid username or password' };
+    }
+    currentAccountId = acc.id;
+    audit(acc.username, 'auth.login', 'Parent signed in');
     return authResult(PARENT_TOKEN, null);
   },
   logout: () => null,
   authenticate: (a) => {
     if (a.token === CHILD_TOKEN) return { role: 'child', user_id: 1, display_name: 'Alex', child_profile_id: 1, expires_at: iso(new Date(Date.now() + 3600_000)) };
     if (a.token !== PARENT_TOKEN) throw { kind: 'auth', message: 'session is not valid' };
-    return { role: 'parent', user_id: 1, display_name: users[0].display_name, child_profile_id: null, expires_at: iso(new Date(Date.now() + 12 * 3600_000)) };
+    const acc = currentAccount();
+    return { role: 'parent', user_id: acc.id, display_name: acc.display_name, child_profile_id: null, expires_at: iso(new Date(Date.now() + 12 * 3600_000)) };
   },
-  change_password: () => null,
+  change_password: (a) => {
+    const acc = currentAccount();
+    if (acc.password !== a.currentPassword) throw { kind: 'auth', message: 'current password is wrong' };
+    const next = String(a.newPassword ?? '');
+    if (next.length < 8 || !/[A-Za-z]/.test(next) || !/[0-9]/.test(next)) {
+      throw { kind: 'validation', message: 'password must be at least 8 characters with at least one letter and one digit' };
+    }
+    acc.password = next;
+    audit(acc.username, 'auth.password_change', 'Parent password changed');
+    return null;
+  },
   start_child_session: (a) => {
     const child = state.children.find((c) => c.id === a.childId)!;
     audit('parent', 'child.session_start', `Child mode started for ${child.name}`);
@@ -775,5 +831,4 @@ export async function demoInvoke<T>(cmd: string, args: Args = {}): Promise<T> {
   return handler(args) as T;
 }
 
-export const DEMO_CREDENTIALS = { username: 'parent', password: 'demo1234' };
 export { CATEGORY_LABELS, CATEGORY_COLORS };

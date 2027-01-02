@@ -1,0 +1,138 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Dark theme: black and grey. */
+  :root,
+  html[data-theme='dark'] {
+    --ink-950: 5 5 6;
+    --ink-900: 13 13 15;
+    --ink-850: 20 20 23;
+    --ink-800: 28 28 32;
+    --ink-700: 42 42 47;
+    --ink-600: 64 64 70;
+    --ink-500: 92 92 100;
+    --slate-100: 240 241 243;
+    --slate-200: 215 217 222;
+    --slate-300: 176 179 186;
+    --slate-400: 140 144 152;
+    --slate-500: 108 112 120;
+    --slate-600: 78 82 90;
+    --white: 255 255 255;
+    --accent: 96 165 250;
+    --accent-soft: 147 197 253;
+    --accent-violet: 148 163 184;
+    --glow-1: 120 122 130;
+    --glow-2: 82 84 92;
+  }
+
+  /* Light theme: white and blue. */
+  html[data-theme='light'] {
+    --ink-950: 255 255 255;
+    --ink-900: 248 250 252;
+    --ink-850: 255 255 255;
+    --ink-800: 241 245 249;
+    --ink-700: 226 232 240;
+    --ink-600: 203 213 225;
+    --ink-500: 148 163 184;
+    --slate-100: 15 23 42;
+    --slate-200: 30 41 59;
+    --slate-300: 51 65 85;
+    --slate-400: 71 85 105;
+    --slate-500: 100 116 139;
+    --slate-600: 148 163 184;
+    --white: 15 23 42;
+    --accent: 37 99 235;
+    --accent-soft: 59 130 246;
+    --accent-violet: 29 78 216;
+    --glow-1: 59 130 246;
+    --glow-2: 37 99 235;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    color: rgb(var(--slate-100));
+    background:
+      radial-gradient(1100px 600px at 85% -10%, rgba(var(--glow-1), 0.14), transparent 60%),
+      radial-gradient(900px 600px at -10% 110%, rgba(var(--glow-2), 0.1), transparent 60%),
+      rgb(var(--ink-950));
+    background-attachment: fixed;
+  }
+  ::selection {
+    background: rgba(var(--accent), 0.35);
+  }
+  ::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(var(--slate-500), 0.35);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(var(--slate-500), 0.55);
+    background-clip: padding-box;
+  }
+  input,
+  select,
+  textarea {
+    color-scheme: dark;
+  }
+  html[data-theme='light'] input,
+  html[data-theme='light'] select,
+  html[data-theme='light'] textarea {
+    color-scheme: light;
+  }
+}
+
+@layer components {
+  .glass {
+    @apply rounded-2xl border border-white/[0.08] bg-ink-850/70 shadow-card backdrop-blur-xl;
+  }
+  .glass-strong {
+    @apply rounded-2xl border border-white/[0.1] bg-ink-850/95 shadow-card backdrop-blur-2xl;
+  }
+  .field {
+    @apply w-full rounded-xl border border-white/10 bg-ink-900/80 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 outline-none transition focus:border-accent/70 focus:ring-2 focus:ring-accent/20;
+  }
+  .label {
+    @apply mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400;
+  }
+  .btn {
+    @apply inline-flex select-none items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-gradient-to-r from-accent to-accent-violet text-white shadow-glow hover:brightness-110;
+  }
+  .btn-ghost {
+    @apply btn border border-white/10 bg-white/[0.03] text-slate-200 hover:bg-white/[0.07];
+  }
+  .btn-danger {
+    @apply btn border border-rose-500/30 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-slate-300;
+  }
+  .nav-item {
+    @apply flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-400 transition hover:bg-white/[0.05] hover:text-slate-100;
+  }
+  .nav-item-active {
+    @apply bg-gradient-to-r from-accent/20 to-accent-violet/10 text-white shadow-[inset_0_0_0_1px_rgba(var(--accent),0.3)];
+  }
+  .section-title {
+    @apply text-lg font-semibold tracking-tight text-white;
+  }
+  .section-sub {
+    @apply mt-0.5 text-sm text-slate-400;
+  }
+}

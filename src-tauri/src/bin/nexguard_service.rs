@@ -71,6 +71,7 @@ mod win {
             exit_code: ServiceExitCode::Win32(0),
             checkpoint: 0,
             wait_hint: Duration::from_secs(10),
+            process_id: None,
         })?;
 
         if !acquire_single_instance() {
@@ -82,6 +83,7 @@ mod win {
                 exit_code: ServiceExitCode::Win32(0),
                 checkpoint: 0,
                 wait_hint: Duration::ZERO,
+                process_id: None,
             });
             return Ok(());
         }
@@ -110,6 +112,7 @@ mod win {
             exit_code: ServiceExitCode::Win32(0),
             checkpoint: 0,
             wait_hint: Duration::ZERO,
+            process_id: None,
         });
         Ok(())
     }

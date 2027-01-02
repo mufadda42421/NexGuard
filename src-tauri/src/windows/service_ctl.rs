@@ -36,7 +36,7 @@ mod imp {
     use windows::Win32::System::Services::{
         ChangeServiceConfig2W, CloseServiceHandle, ControlService, CreateServiceW,
         DeleteService, OpenSCManagerW, OpenServiceW, QueryServiceStatusEx, StartServiceW,
-        SC_MANAGER_ALL_ACCESS, SC_MANAGER_CONNECT, SERVICE_ACCEPT_STOP, SERVICE_ALL_ACCESS,
+        SC_MANAGER_ALL_ACCESS, SC_MANAGER_CONNECT, SERVICE_ALL_ACCESS,
         SERVICE_AUTO_START, SERVICE_CONTROL_STOP, SERVICE_DESCRIPTIONW, SERVICE_ERROR_NORMAL,
         SERVICE_QUERY_STATUS, SERVICE_START, SERVICE_STATUS, SERVICE_STATUS_PROCESS,
         SERVICE_STOP, SERVICE_WIN32_OWN_PROCESS, SC_STATUS_PROCESS_INFO,
@@ -57,8 +57,7 @@ mod imp {
         let result = QueryServiceStatusEx(
             svc,
             SC_STATUS_PROCESS_INFO,
-            Some(&mut status as *mut _ as *mut u8),
-            std::mem::size_of::<SERVICE_STATUS_PROCESS>() as u32,
+            Some(unsafe { std::slice::from_raw_parts_mut(&mut status as *mut _ as *mut u8, std::mem::size_of::<SERVICE_STATUS_PROCESS>()) }),
             &mut needed,
         );
         let _ = CloseServiceHandle(svc);
@@ -202,7 +201,7 @@ mod imp {
             let sc = OpenSCManagerW(None, None, SC_MANAGER_ALL_ACCESS)
                 .map_err(|e| AppError::Windows(format!("open service manager (run as administrator): {e}")))?;
             let wname = to_wide(SERVICE_NAME);
-            let svc = OpenServiceW(sc, PCWSTR(wname.as_ptr()), SERVICE_STOP | SERVICE_QUERY_STATUS | windows::Win32::System::Services::DELETE)
+            let svc = OpenServiceW(sc, PCWSTR(wname.as_ptr()), SERVICE_STOP | SERVICE_QUERY_STATUS | SERVICE_ALL_ACCESS)
                 .map_err(|e| AppError::Windows(format!("open service: {e}")))?;
             let mut status = SERVICE_STATUS::default();
             let _ = ControlService(svc, SERVICE_CONTROL_STOP, &mut status);

@@ -167,7 +167,7 @@ mod imp {
         let wpath = to_wide(path);
         let mut root = HKEY::default();
         let status = unsafe {
-            RegOpenKeyExW(hive, PCWSTR(wpath.as_ptr()), 0, KEY_READ | sam, &mut root)
+            RegOpenKeyExW(hive, PCWSTR(wpath.as_ptr()), 0, KEY_READ | windows::Win32::System::Registry::REG_SAM_FLAGS(sam), &mut root)
         };
         if status != ERROR_SUCCESS {
             return out;
@@ -183,7 +183,7 @@ mod imp {
                     windows::core::PWSTR(name_buf.as_mut_ptr()),
                     &mut name_len,
                     None,
-                    None,
+                    windows::core::PWSTR(std::ptr::null_mut()),
                     None,
                     None,
                 )
@@ -200,7 +200,7 @@ mod imp {
             let sub_path = format!("{path}\\{sub_key_name}");
             let wsub = to_wide(&sub_path);
             let mut sub = HKEY::default();
-            if unsafe { RegOpenKeyExW(hive, PCWSTR(wsub.as_ptr()), 0, KEY_READ | sam, &mut sub) }
+            if unsafe { RegOpenKeyExW(hive, PCWSTR(wsub.as_ptr()), 0, KEY_READ | windows::Win32::System::Registry::REG_SAM_FLAGS(sam), &mut sub) }
                 != ERROR_SUCCESS
             {
                 continue;

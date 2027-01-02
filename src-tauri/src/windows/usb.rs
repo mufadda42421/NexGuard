@@ -6,7 +6,7 @@ pub fn removable_drives() -> Vec<String> {
     {
         use windows::core::PCWSTR;
         use windows::Win32::Storage::FileSystem::{
-            GetDriveTypeW, GetLogicalDrives, DRIVE_REMOVABLE,
+            GetDriveTypeW, GetLogicalDrives,
         };
         let mut drives = Vec::new();
         unsafe {
@@ -19,7 +19,7 @@ pub fn removable_drives() -> Vec<String> {
                 let bit = 1u32 << ((letter - b'A') as u32);
                 if mask & bit != 0 {
                     let root = [letter as u16, b':' as u16, b'\\' as u16, 0u16];
-                    if GetDriveTypeW(PCWSTR(root.as_ptr())) == DRIVE_REMOVABLE {
+                    if GetDriveTypeW(PCWSTR(root.as_ptr())) == 2 { // DRIVE_REMOVABLE
                         drives.push(format!("{}:\\", letter as char));
                     }
                 }

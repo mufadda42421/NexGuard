@@ -35,7 +35,7 @@ mod imp {
     use super::*;
     use crate::error::AppError;
     use windows::core::PWSTR;
-    use windows::Win32::Foundation::{CloseHandle, HANDLE, MAX_PATH};
+    use windows::Win32::Foundation::{CloseHandle, MAX_PATH};
     use windows::Win32::System::Diagnostics::ToolHelp::{
         CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W,
         TH32CS_SNAPPROCESS,
@@ -113,7 +113,7 @@ mod imp {
     pub fn foreground_process() -> Option<ProcessInfo> {
         unsafe {
             let hwnd = GetForegroundWindow();
-            if hwnd.0 == 0 {
+            if hwnd.0 == std::ptr::null_mut() {
                 return None;
             }
             let mut pid: u32 = 0;
@@ -157,8 +157,7 @@ mod imp {
         use windows::Win32::Foundation::HANDLE;
         use windows::Win32::Security::{
             AllocateAndInitializeSid, CheckTokenMembership, FreeSid, PSID,
-            SECURITY_NT_AUTHORITY, SID_IDENTIFIER_AUTHORITY, SECURITY_BUILTIN_DOMAIN_RID,
-            DOMAIN_ALIAS_RID_ADMINS,
+            SECURITY_NT_AUTHORITY, SID_IDENTIFIER_AUTHORITY,
         };
         use windows::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
         use windows::Win32::Security::TOKEN_QUERY;
@@ -169,13 +168,13 @@ mod imp {
             }
             let mut admin_sid = PSID(std::ptr::null_mut());
             let authority = SID_IDENTIFIER_AUTHORITY {
-                Value: SECURITY_NT_AUTHORITY,
+                Value: SECURITY_NT_AUTHORITY.Value,
             };
             if AllocateAndInitializeSid(
                 &authority,
                 2,
-                SECURITY_BUILTIN_DOMAIN_RID as u32,
-                DOMAIN_ALIAS_RID_ADMINS as u32,
+                32u32,  // SECURITY_BUILTIN_DOMAIN_RID
+                544u32, // DOMAIN_ALIAS_RID_ADMINS
                 0,
                 0,
                 0,
@@ -189,7 +188,7 @@ mod imp {
                 return false;
             }
             let mut is_admin = windows::Win32::Foundation::BOOL(0);
-            let ok = CheckTokenMembership(Some(token), admin_sid, &mut is_admin).is_ok();
+            let ok = CheckTokenMembership(token, admin_sid, &mut is_admin).is_ok();
             let _ = FreeSid(admin_sid);
             let _ = CloseHandle(token);
             ok && is_admin.as_bool()
